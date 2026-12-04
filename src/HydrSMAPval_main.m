@@ -385,7 +385,8 @@ SMOSLongitude=[SMOS(ii,1).longitude_AM(:); SMOS(ii,2).longitude_AM(:); SMOS(ii,3
     SMOS(ii,1).longitude_PM(:); SMOS(ii,2).longitude_PM(:); SMOS(ii,3).longitude_PM(:)] ;
 SMOSretrieval_qual_flag=[SMOS(ii,1).retrieval_qual_flag_AM_REF(:); SMOS(ii,2).retrieval_qual_flag_AM_REF(:); SMOS(ii,3).retrieval_qual_flag_AM_REF(:) ;...
     SMOS(ii,1).retrieval_qual_flag_PM_REF(:); SMOS(ii,2).retrieval_qual_flag_PM_REF(:); SMOS(ii,3).retrieval_qual_flag_PM_REF(:) ] ;
-
+SMOSRfi_Prob=[SMOS(ii,1).Rfi_Prob_AM_REF(:); SMOS(ii,2).Rfi_Prob_AM_REF(:); SMOS(ii,3).Rfi_Prob_AM_REF(:) ;...
+    SMOS(ii,1).Rfi_Prob_PM_REF(:); SMOS(ii,2).Rfi_Prob_PM_REF(:); SMOS(ii,3).Rfi_Prob_PM_REF(:) ] ;
 % clear SMAP
 
 HydroSoilMoisture=[L2OPdataOK(ii,1).SoilMoisture(:); L2OPdataOK(ii,2).SoilMoisture(:);L2OPdataOK(ii,3).SoilMoisture(:);L2OPdataOK(ii,4).SoilMoisture(:)] ;
@@ -407,7 +408,7 @@ SMOSTime=[SMOS(ii,2).tb_time_AM_REF(:) ; SMOS(ii,2).tb_time_PM_REF(:)] ;
 SMOSLatitude=[SMOS(ii,2).latitude_AM(:); SMOS(ii,2).latitude_PM(:)] ;
 SMOSLongitude=[SMOS(ii,2).longitude_AM(:); SMOS(ii,2).longitude_PM(:)] ;
 SMOSretrieval_qual_flag=[SMOS(ii,2).retrieval_qual_flag_AM_REF(:); SMOS(ii,2).retrieval_qual_flag_PM_REF(:)]; 
-
+SMOSRfi_Prob=[SMOS(ii,2).Rfi_Prob_AM_REF(:); SMOS(ii,2).Rfi_Prob_PM_REF(:)]; 
 
 HydroSoilMoisture=L2OPdataOK(ii,1).SoilMoisture(:) ;
 HydroTime=L2OPdataOK(ii,1).ObservationUTCMidPointTime(:) ;
@@ -459,12 +460,12 @@ elseif (RefSatellite=="SMAP" | RefSatellite=="SMAP09") &  SMAPQC=="Successfull" 
 goodSuccessfull=find(bitget(SMAPretrieval_qual_flag, 3)==0) ;
 SMAPnonan = intersect(SMAPnonan,goodSuccessfull) ; 
 elseif RefSatellite=="SMOS" & SMAPQC=="NonNominal"  % This sis for SMOS data
-goodRecommended=find(bitget(SMAPretrieval_qual_flag, 1)==0) ;
+goodRecommended=find(bitget(SMAPretrieval_qual_flag, 1)==0 & SMOSRfi_Prob<0.5) ;
 SMAPnonan = intersect(SMAPnonan,goodRecommended) ; 
 elseif RefSatellite=="TRIPLE" & SMAPQC=="Best"
 goodRecommended=find(bitget(SMAPretrieval_qual_flag, 1)==0) ;
 SMAPnonan = intersect(SMAPnonan,goodRecommended) ; 
-goodRecommended=find(bitget(SMOSretrieval_qual_flag, 1)==0) ;
+goodRecommended=find(bitget(SMOSretrieval_qual_flag, 1)==0 & SMOSRfi_Prob<0.5) ;
 SMOSnonan = intersect(SMOSnonan,goodRecommended) ; 
 else
 disp([char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' WARNING: No MW radiometer QC filtering. Program continuing']) ; 
@@ -483,6 +484,7 @@ SMOSTime=SMOSTime(SMOSnonan) ;
 SMOSLatitude=SMOSLatitude(SMOSnonan) ;
 SMOSLongitude=SMOSLongitude(SMOSnonan) ;
 SMOSretrieval_qual_flag=SMOSretrieval_qual_flag(SMOSnonan) ;
+SMOSRfi_Prob=SMOSRfi_Prob(SMOSnonan) ; 
 
 % clear SMAPnonan HydroSSMQuality Hydrononan DelayPoints SMAPtimeAll arclen pippo
 clear SMAPnonan SMAPnonan HydroSSMQuality Hydrononan goodRecommended goodSuccessfull
