@@ -26,16 +26,16 @@ SMAP(ii,1).latitude_PM=h5read([char(SMAPfolderOK(ii,1)) char(SMAPfileOK(ii,1))],
 SMAP(ii,1).longitude_PM=h5read([char(SMAPfolderOK(ii,1)) char(SMAPfileOK(ii,1))], '/Soil_Moisture_Retrieval_Data_PM/longitude_pm') ;
 else 
 SMAP(ii,1).SoilMoisture_AM_REF=nan(pixelSMAP, lineSMAP) ; 
-SMAP(ii,1).tb_time_AM_REF=nan(pixelSMAP, lineSMAP) ; 
+SMAP(ii,1).tb_time_AM_REF=strings(pixelSMAP, lineSMAP) ; SMAP(ii,1).tb_time_AM_REF(:)="NaT" ; 
 SMAP(ii,1).retrieval_qual_flag_AM_REF=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,1).SoilMoisture_PM_REF=nan(pixelSMAP, lineSMAP) ;
-SMAP(ii,1).tb_time_PM_REF=nan(pixelSMAP, lineSMAP) ; 
+SMAP(ii,1).tb_time_PM_REF=strings(pixelSMAP, lineSMAP) ; SMAP(ii,1).tb_time_PM_REF(:)="NaT" ; 
 SMAP(ii,1).retrieval_qual_flag_PM_REF=nan(pixelSMAP, lineSMAP) ;
 
 SMAP(ii,1).latitude_AM=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,1).latitude_PM=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,1).longitude_AM=nan(pixelSMAP, lineSMAP) ;
-SMAP(ii,1).longiture_PM=nan(pixelSMAP, lineSMAP) ;
+SMAP(ii,1).longitude_PM=nan(pixelSMAP, lineSMAP) ;
 
 end
 
@@ -56,16 +56,16 @@ SMAP(ii,2).latitude_PM=h5read([char(SMAPfolderOK(ii,2)) char(SMAPfileOK(ii,2))],
 SMAP(ii,2).longitude_PM=h5read([char(SMAPfolderOK(ii,2)) char(SMAPfileOK(ii,2))], '/Soil_Moisture_Retrieval_Data_PM/longitude_pm') ;
 else
 SMAP(ii,2).SoilMoisture_AM_REF=nan(pixelSMAP, lineSMAP) ; 
-SMAP(ii,2).tb_time_AM_REF=nan(pixelSMAP, lineSMAP) ; 
+SMAP(ii,2).tb_time_AM_REF=strings(pixelSMAP, lineSMAP) ; SMAP(ii,2).tb_time_AM_REF(:)="NaT" ; 
 SMAP(ii,2).retrieval_qual_flag_AM_REF=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,2).SoilMoisture_PM_REF=nan(pixelSMAP, lineSMAP) ;
-SMAP(ii,2).tb_time_PM_REF=nan(pixelSMAP, lineSMAP) ; 
+SMAP(ii,2).tb_time_PM_REF=strings(pixelSMAP, lineSMAP) ; SMAP(ii,2).tb_time_PM_REF(:)="NaT" ; 
 SMAP(ii,2).retrieval_qual_flag_PM_REF=nan(pixelSMAP, lineSMAP) ;
 
 SMAP(ii,2).latitude_AM=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,2).latitude_PM=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,2).longitude_AM=nan(pixelSMAP, lineSMAP) ;
-SMAP(ii,2).longiture_PM=nan(pixelSMAP, lineSMAP) ;
+SMAP(ii,2).longitude_PM=nan(pixelSMAP, lineSMAP) ;
 end 
 
 if ismissing(SMAPfileOK(ii,3)) ==0
@@ -85,10 +85,10 @@ SMAP(ii,3).latitude_PM=h5read([char(SMAPfolderOK(ii,3)) char(SMAPfileOK(ii,3))],
 SMAP(ii,3).longitude_PM=h5read([char(SMAPfolderOK(ii,3)) char(SMAPfileOK(ii,3))], '/Soil_Moisture_Retrieval_Data_PM/longitude_pm') ;
 else
 SMAP(ii,3).SoilMoisture_AM_REF=nan(pixelSMAP, lineSMAP) ; 
-SMAP(ii,3).tb_time_AM_REF=nan(pixelSMAP, lineSMAP) ; 
+SMAP(ii,3).tb_time_AM_REF=strings(pixelSMAP, lineSMAP) ; SMAP(ii,3).tb_time_AM_REF(:)="NaT" ; 
 SMAP(ii,3).retrieval_qual_flag_AM_REF=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,3).SoilMoisture_PM_REF=nan(pixelSMAP, lineSMAP) ;
-SMAP(ii,3).tb_time_PM_REF=nan(pixelSMAP, lineSMAP) ; 
+SMAP(ii,3).tb_time_PM_REF=strings(pixelSMAP, lineSMAP) ; SMAP(ii,3).tb_time_PM_REF(:)="NaT" ; 
 SMAP(ii,3).retrieval_qual_flag_PM_REF=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,3).latitude_AM=nan(pixelSMAP, lineSMAP) ;
 SMAP(ii,3).latitude_PM=nan(pixelSMAP, lineSMAP) ;

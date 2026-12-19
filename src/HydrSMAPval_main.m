@@ -294,19 +294,19 @@ numdays=length(DateOK) ;
 %%%%% identify and read Reference Satellite data 
  if RefSatellite=="SMAP"      
 %% Identify SMAP product folders in the PDGS for day OK
- [dayOK, dayOKwithSMAP, SMAPfolderOK, SMAPfileOK] = IdentifySMAPfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMAPRootPath);
+ [dayOK, dayOKwithSMAP, SMAPfolderOK, SMAPfileOK] = IdentifySMAPfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMAPRootPath,logfileID);
 %% read SMAP 36 km data
  SMAP = ReadSMAP(dayOKwithSMAP, SMAPfileOK, SMAPfolderOK, pixelSMAP, lineSMAP);
 
  elseif RefSatellite=="SMAP09"
  ThresholDist=Threshold09Dist ;
- [dayOK, dayOKwithSMAP, SMAPfolderOK, SMAPfileOK] = IdentifySMAPfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMAP09RootPath);
+ [dayOK, dayOKwithSMAP, SMAPfolderOK, SMAPfileOK] = IdentifySMAPfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMAP09RootPath,logfileID);
 %% read SMAP 9 km data
  SMAP = ReadSMAP(dayOKwithSMAP, SMAPfileOK, SMAPfolderOK, pixelSMAP09, lineSMAP09);
 
  elseif RefSatellite=="SMOS"
 % Identify SMOS product folders in the PDGS for day OK
- [dayOKSMOS, dayOKwithSMOS, SMOSfolderOK, SMOSfileOK_SD, SMOSfileOK_SA] = IdentifySMOSfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMOSRootPath) ; 
+ [dayOKSMOS, dayOKwithSMOS, SMOSfolderOK, SMOSfileOK_SD, SMOSfileOK_SA] = IdentifySMOSfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMOSRootPath,logfileID) ; 
 
 %% read SMOS data
  SMAP = ReadSMOS(dayOKwithSMOS, SMOSfileOK_SD, SMOSfileOK_SA, SMOSfolderOK, pixelSMOS, lineSMOS); 
@@ -470,7 +470,7 @@ SMAPTime(contains(SMAPTime, "N/A")==1)="NaT" ;  % needed as the first element of
 
 SMAPnonan=find(SMAPTime~= "NaT" & ismissing(SMAPTime)==0 & SMAPSoilMoisture ~= -9999 & isnan(SMAPSoilMoisture)==0 & datetime(SMAPTime) > min(datetime(HydroTime))- ThresholdTimeDelay/24 ...
     & datetime(SMAPTime) < max(datetime(HydroTime))+ ThresholdTimeDelay/24) ;
-
+if isempty(SMAPnonan)==0 ;
 if (RefSatellite=="SMAP" | RefSatellite=="SMAP09") &  SMAPQC=="Recommended" % This sis for SMAP data
 goodRecommended=find(bitget(SMAPretrieval_qual_flag, 1)==0) ;
 SMAPnonan = intersect(SMAPnonan,goodRecommended) ; 
@@ -485,6 +485,14 @@ disp([char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' WARNING: No MW radi
         fprintf(logfileID,[char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' WARNING: No MW radiometer QC filtering. Program continuing']) ; 
         fprintf(logfileID,'\n') ; 
 end
+
+else
+disp([char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' WARNING: No MW radiometer data on ' char(DateOK(ii)) '. Program continuing']) ; 
+        fprintf(logfileID,[char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' WARNING: No MW radiometer data on ' char(DateOK(ii)) '. Program continuing']) ; 
+        fprintf(logfileID,'\n') ; 
+end
+
+if isempty(SMAPnonan)==0 ;
 
 SMAPSoilMoisture=SMAPSoilMoisture(SMAPnonan) ; 
 SMAPTime=SMAPTime(SMAPnonan) ; 
@@ -504,8 +512,8 @@ HydroSMtoplotLon(ii,1:HydroPoints)=NaN(1,HydroPoints) ;
 HydroSMtoplotQuality(ii,1:HydroPoints)=NaN(1,HydroPoints) ; 
 % [SMAPPoints b]=size(SMAPSoilMoisture)  ;
 HydroGNSSnumber(ii)=HydroPoints ; 
-disp([char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' INFO: selection of SMAP and HydroGNSS files on day ' char(string(ii)) ' to be colocated terminated. Program continuing']) ; 
-        fprintf(logfileID,[char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' INFO: selection of SMAP and HydroGNSS files on day ' char(string(ii)) ' to be colocated terminated. Program continuing']) ; 
+disp([char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' INFO: selection of SMAP and HydroGNSS files on ' char(DateOK(ii)) ' to be colocated terminated. Program continuing']) ; 
+        fprintf(logfileID,[char(datetime('now','Format','yyyy-MM-dd HH:mm:ss')) ' INFO: selection of SMAP and HydroGNSS files on ' char(DateOK(ii)) ' to be colocated terminated. Program continuing']) ; 
         fprintf(logfileID,'\n') ; 
 %         waitbar(ii/dayOK-0.1,f, 'QC-main progressing ....');
 % waitbar(ii/dayOK-0.1,f);
@@ -518,9 +526,18 @@ colorbar ;
 % % else
 % %     title(['Day ' char(extractBefore(string(SMAPTime(ii,1)),'T')) ])
 if RefSatellite=="SMAP" | RefSatellite=="SMAP09"
+    if ismissing(SMAPfileOK(ii,2))==0 
     pos=find(char(SMAPfileOK(ii,2))=='2') ; title(['Day ' char(insertAfter(insertAfter(extractBetween(char(SMAPfileOK(ii,2)), pos(1), pos(1)+7),4, '-'), 7, '-')) ]) ; 
+    else
+    title(['No SMAP on ' char(string(dayOKwithSMAP(ii))) '. Day first and after showed.' ])
+    end
 else
-pos=find(char(SMOSfileOK_SA(ii,2))=='2') ; title(['Day ' char(insertAfter(insertAfter(extractBetween(char(SMOSfileOK_SA(ii,2)), pos(1), pos(1)+7),4, '-'), 7, '-')) ]) ; 
+    if ismissing(SMOSfileOK_SA(ii,2))==0 
+    pos=find(char(SMOSfileOK_SA(ii,2))=='2') ; title(['Day ' char(insertAfter(insertAfter(extractBetween(char(SMOSfileOK_SA(ii,2)), pos(1), pos(1)+7),4, '-'), 7, '-')) ]) ; 
+    else
+    title(['Missed SMOS file on ' char(DateOK(ii)) '. Days first and after showed.' ])
+    end
+    
 end
 
 % % end
@@ -549,6 +566,7 @@ NumberColocation(ii)=length(find(isnan(HydroSMtoplot(ii,1:HydroPoints))==0)) ;
 PercNoColocation(ii)=100*size(find(isnan(HydroSMtoplot(ii,1:HydroPoints))==1),2)/HydroPoints ; % Percentage of HydroGNNS L2 product without SMAP colocation
 PercNoSaturations(ii)=100*size(find(HydroSMtoplot(ii,1:HydroPoints)==0 | HydroSMtoplot(ii,1:HydroPoints)==50),2)/HydroPoints ; % Percentage of HydroGNNS L2 product without SMAP colocation
 %
+end % end if on empty "SMAPnonan" filter
 end  % end look on number of days
 SMAPSMtoplot_perc=100.*SMAPSMtoplot ; 
 clear SMAPSMtoplot
@@ -557,6 +575,8 @@ errorTOT=[] ; HydroSMtoplotTOT=[];  SMAPSMtoplot_percTOT=[] ; HydroSMtoplotQuali
 vvvv=figure('Units', 'centimeters', 'Position', [0 0 21 29.7]) ;
 ax1 = axes('Position',[0 0 1 1]); ax1.TickDir='out' ; 
 ax2 = axes('Position',[0.1 0.25 0.8 0.5]); 
+tt=tiledlayout('flow') ;
+nexttile
 ii=0 ; 
 for ik=dayOKwithSMAP' 
 ii=ii+1 ;
@@ -589,9 +609,6 @@ geoscatter(HydroSMtoplotLat(ik,noerrornan),HydroSMtoplotLon(ik,noerrornan), 30, 
 hold on
 ax2=gca ; 
 end
-
-clear SMAP
-
 c=colorbar('southoutside') ; 
 % c.LimitsMode='manual'; c.Limits=[-10, 10]; colormap(turbo); c.Label.String = 'SSM error [%]';
 c.LimitsMode='auto'; colormap(turbo); c.Label.String = 'SSM error [%]';
@@ -599,13 +616,20 @@ c.LimitsMode='auto'; colormap(turbo); c.Label.String = 'SSM error [%]';
 title(['All day map of SSM ' RefSatellite ' errors (Reference minus HydroGNSS) [%]'])
 
 %%% end of computation and plot of figure with map of errors
-figure, histogram(errorTOT(find(isnan(errorTOT)==0) ) );
+% figure, histogram(errorTOT(find(isnan(errorTOT)==0) ) );
+nexttile, histogram(errorTOT(find(isnan(errorTOT)==0) ) );
+
 xlabel('SM error [%]'); xlim([-50 50])
+ylabel('Counts [#]')
 title('Hystogram of SM retrieval error (Reference minus HydroGNSS) [%] ')
+
+%%%
+clear SMAP
 %%%
 ii=0 ;
 for ik=dayOKwithSMAP'
 ii=ii+1 ; 
+if isnan(RMSE(ii))>0 , RMSE(ii)=-9999; UbRMSE(ii)=-9999; BIAS(ii)=-9999; end
 report1(ii)=string(['Percentage of retrievals in  HydroGNNS ' char(ProductLevel) ' product = ' char(string(round(PercSMretrieve(ii),2))) ' %']) ; 
 report2(ii)=string(['Percentage of NaN in  HydroGNNS ' char(ProductLevel) ' product  = '       char(string(round(PercSMnan(ii),2))) ' %']) ;
 report3(ii)=string(['Percentage of HydroGNNS ' char(ProductLevel) ' product without reference colocation  = ' char(string(round(PercNoColocation(ii),2))) ' %']) ;
@@ -619,18 +643,18 @@ report8(ii)=string(['Correlation coefficient R= '                      char(stri
 end
 
 %%%
-%legendtxt="" ; 
+legendtxt=strings(1,length(dayOKwithSMAP)) ;  legendtxt="NaN" ; 
 ii=0 ;
-for ik=dayOKwithSMAP'
+for ik=dayOKwithSMAP(find(HydroGNSSnumber~=0))'
 ii=ii+1 ; %pippo=string(['Day ' char(string(ii)) ': ' char(DateOK(ii)) '-' char(string(month(timeproduct_sixtot(ii,1)))) '-' char(string(year(timeproduct_sixtot(ii,1))))]) ; 
-pippo=string(['Day ' char(string(ik)) ': ' char(DateOK(ik))]) ;
-legendtxt(ii)=pippo ; 
+        pippo=string(['Day ' char(string(ik)) ': ' char(DateOK(ik))]) ;
+        legendtxt(ii)=pippo ; 
 end
 % tiledlayout(2,1) ;
 
 %% figures with maps of Soil moisture from HydroGNSS and histograms of flags
 ii=0; 
-for ik=dayOKwithSMAP' 
+for ik=dayOKwithSMAP'
 ii=ii+1 ; 
 figure(vv) ; nexttile ;
 bar(Flag(ik,:)) ; 
@@ -648,7 +672,7 @@ title(tt, ['Entire time period comparison with ' char(RefSatellite) ' reference'
 nexttile(1, [2 1])
 %  ax1 = axes('Position',[0 0 1 1]); ax1.TickDir='out' ; 
 %  ax2 = axes('Position',[0.2 0.15 0.7 0.6]); 
-for ii=dayOKwithSMAP'
+for ii=dayOKwithSMAP(find(HydroGNSSnumber~=0))'
 plot(SMAPSMtoplot_perc(ii,1:HydroGNSSnumber(ii)), HydroSMtoplot(ii,1:HydroGNSSnumber(ii)), '.') ; 
 hold on 
 end
@@ -662,16 +686,16 @@ legend(legendtxt',"AutoUpdate","on", 'Location', 'eastoutside', 'FontSize', 12)
 figure(vvv), nexttile
 % ax1 = axes('Position',[0 0 1 1]); ax1.TickDir='out' ; 
 % ax2 = axes('Position',[0 0 0.3 0.3]); 
-plot(dayOKwithSMAP, RMSE, 'o-')
+plot(dayOKwithSMAP(find(HydroGNSSnumber~=0)), RMSE(find(HydroGNSSnumber~=0)), 'o-')
 xlabel('Day of colocation count') ; ylabel('Soil Moisture RMSE [%]')
 xlim([dayOKwithSMAP(1)-0.2, dayOKwithSMAP(end)+0.2]) ;
 xticks(dayOKwithSMAP) ; 
-ylim([round(min(RMSE), 0)-1, round(max(RMSE), 0)+1] );
+ylim([round(min(RMSE(find(HydroGNSSnumber~=0))), 0)-1, round(max(RMSE(find(HydroGNSSnumber~=0))), 0)+1] );
 
 figure(vvv), nexttile
 % ax1 = axes('Position',[0 0 1 1]); ax1.TickDir='out' ; 
 % ax2 = axes('Position',[0 0 0.3 0.3]); 
-plot(dayOKwithSMAP, corrcoe, 'o')
+plot(dayOKwithSMAP(find(HydroGNSSnumber~=0)), corrcoe(find(HydroGNSSnumber~=0)), 'o')
 xlabel('Day of colocation count') ; ylabel('Soil Moisture corr. coeff.')
 xlim([dayOKwithSMAP(1)-0.2, dayOKwithSMAP(end)+0.2]) ;
 xticks(dayOKwithSMAP) ;

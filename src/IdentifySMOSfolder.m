@@ -1,4 +1,4 @@
-function [dayOK, dayOKwithSMOS, SMOSfolderOK, SMOSfileOK_SD, SMOSfileOK_SA] = IdentifySMOSfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMOSRootPath)
+function [dayOK, dayOKwithSMOS, SMOSfolderOK, SMOSfileOK_SD, SMOSfileOK_SA] = IdentifySMOSfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMOSRootPath,logfileID)
 
 [dayOK, sixhour]= size(L2OPdataOK) ; 
 % SMOSfolderOK=[] ;

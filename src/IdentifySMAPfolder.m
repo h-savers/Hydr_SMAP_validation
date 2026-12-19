@@ -1,4 +1,4 @@
-function [dayOK, dayOKwithSMAP, SMAPfolderOK, SMAPfileOK] = IdentifySMAPfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMAPRootPath)
+function [dayOK, dayOKwithSMAP, SMAPfolderOK, SMAPfileOK] = IdentifySMAPfolder(L2OPdataOK, timeproduct_sixtotOK, DynamicAuxiliarySMAPRootPath, logfileID)
 
 [dayOK, sixhour]= size(L2OPdataOK) ; 
 % SMAPfolderOK=[] ;SMAPfolderOK
@@ -32,12 +32,16 @@ SMAPfolderOK(ii,3)=string([char(DynamicAuxiliarySMAPRootPath) '\' char(string(ty
     if exist(SMAPfolderOK(ii,1))~=0 % HydroLat0  ;
     content=dir(SMAPfolderOK(ii,1))  ;
         if length(content)<3
-            disp(['Day ' char(string(ii)) ': SMAP file non available in existing folder ' char(SMAPfolderOK(ii,1)) '.']) ;
+            disp(['WARNING: Day ' char(string(ii)) ': SMAP file non available in existing folder ' char(SMAPfolderOK(ii,1)) '.']) ;
+            fprintf(logfileID,['WARNING: Day ' char(string(ii)) ': SMAP file non available in existing folder ' char(SMAPfolderOK(ii,1)) '.']) ; 
+            fprintf(logfileID,'\n') ; 
             SMAPfolderOK(ii,1)=NaN ; SMAPfileOK(ii,1)=NaN ;
         else   
             SMAPfileOK(ii,1)=string(content(3).name) ; 
             if contains(SMAPfileOK(ii,1),"SMAP_L3_SM_P_")==0
-               disp([char(SMAPfileOK(ii,1)) ' in existing folder is not a SMAP file.']) ;
+               disp([char('WARNING: ' SMAPfileOK(ii,1)) ' in existing folder is not a SMAP file.']) ;
+               fprintf(logfileID,[char('WARNING: ' SMAPfileOK(ii,1)) ' in existing folder is not a SMAP file.']) ; 
+               fprintf(logfileID,'\n') ; 
                SMAPfolderOK(ii,1)=NaN ; SMAPfileOK(ii,1)=NaN ;
             else
             SMAPfileOK(ii,1)=string(content(3).name) ; 
@@ -45,7 +49,9 @@ SMAPfolderOK(ii,3)=string([char(DynamicAuxiliarySMAPRootPath) '\' char(string(ty
             end
         end
     else
-    disp(['SMAP folder ' SMAPfolderOK(ii,1) 'non available']) ;
+    disp(['WARNING: SMAP folder ' char(SMAPfolderOK(ii,1)) 'non available']) ;
+    fprintf(logfileID,['WARNING: SMAP folder ' char(SMAPfolderOK(ii,1)) 'non available']) ; 
+    fprintf(logfileID,'\n') ; 
     SMAPfolderOK(ii,1)=NaN ; SMAPfileOK(ii,1)=NaN ;
     end
 
@@ -57,7 +63,9 @@ SMAPfolderOK(ii,3)=string([char(DynamicAuxiliarySMAPRootPath) '\' char(string(ty
         else   
             SMAPfileOK(ii,2)=string(content(3).name) ; 
             if contains(SMAPfileOK(ii,2),"SMAP_L3_SM_P_")==0
-               disp([char(SMAPfileOK(ii,2)) ' in existing folder is not a SMAP file.']) ;
+               disp(['WARNING: ' char(SMAPfileOK(ii,2)) ' in existing folder is not a SMAP file.']) ;
+               fprintf(logfileID,['WARNING: ' char(SMAPfileOK(ii,2)) ' in existing folder is not a SMAP file.']) ; 
+               fprintf(logfileID,'\n') ;               
                SMAPfolderOK(ii,2)=NaN ; SMAPfileOK(ii,2)=NaN ; dayOKwithSMAP(ii)=0 ; 
             else
             SMAPfileOK(ii,2)=string(content(3).name) ; 
@@ -65,19 +73,25 @@ SMAPfolderOK(ii,3)=string([char(DynamicAuxiliarySMAPRootPath) '\' char(string(ty
             end
         end
     else
-    disp(['SMAP folder ' SMAPfolderOK(ii,2) 'non available']) ;
-    SMAPfolderOK(ii,2)=NaN ; SMAPfileOK(ii,2)=NaN ; dayOKwithSMAP(ii)=0 ; 
+    disp(['WARNING: SMAP folder ' char(SMAPfolderOK(ii,2)) 'non available']) ;
+            fprintf(logfileID,['WARNING: SMAP folder ' char(SMAPfolderOK(ii,2)) 'non available']) ; 
+            fprintf(logfileID,'\n') ;                         
+            SMAPfolderOK(ii,2)=NaN ; SMAPfileOK(ii,2)=NaN ; dayOKwithSMAP(ii)=0 ; 
     end
 
     if exist(SMAPfolderOK(ii,3))~=0 % HydroLat0  ;
     content=dir(SMAPfolderOK(ii,3))  ;
         if length(content)<3
-            disp(['Day ' char(string(ii)) ': SMAP file non available in existing folder ' char(SMAPfolderOK(ii,3)) '.']) ;
+            disp(['WARNING: Day ' char(string(ii)) ': SMAP file non available in existing folder ' char(SMAPfolderOK(ii,3)) '.']) ;
+            fprintf(logfileID,['WARNING: Day ' char(string(ii)) ': SMAP file non available in existing folder ' char(SMAPfolderOK(ii,3)) '.']) ; 
+            fprintf(logfileID,'\n') ;                         
             SMAPfolderOK(ii,3)=NaN ; SMAPfileOK(ii,3)=NaN ;
         else   
             SMAPfileOK(ii,3)=string(content(3).name) ; 
             if contains(SMAPfileOK(ii,3),"SMAP_L3_SM_P_")==0
-               disp([char(SMAPfileOK(ii,3)) ' in existing folder is not a SMAP file.']) ;
+               disp(['WARNING: 'char(SMAPfileOK(ii,3)) ' in existing folder is not a SMAP file.']) ;
+               fprintf(logfileID,['WARNING: 'char(SMAPfileOK(ii,3)) ' in existing folder is not a SMAP file.']) ; 
+               fprintf(logfileID,'\n') ;                         
                SMAPfolderOK(ii,3)=NaN ; SMAPfileOK(ii,3)=NaN ;
             else
             SMAPfileOK(ii,3)=string(content(3).name) ; 
@@ -85,7 +99,7 @@ SMAPfolderOK(ii,3)=string([char(DynamicAuxiliarySMAPRootPath) '\' char(string(ty
             end
         end
     else
-    disp(['SMAP folder ' SMAPfolderOK(ii,3) 'non available']) ;
+    disp(['SMAP folder ' char(SMAPfolderOK(ii,3)) 'non available']) ;
     SMAPfolderOK(ii,3)=NaN ; SMAPfileOK(ii,3)=NaN ;
     end
 
