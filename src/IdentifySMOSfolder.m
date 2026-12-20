@@ -62,7 +62,11 @@ SMOSfolderOK(ii,3)=string([char(DynamicAuxiliarySMOSRootPath) '\' char(string(ty
         % else, throw(MException('INPUT:ERROR', "SMOS file non available in existing folder. Program exiting.")) ;
         end
     end     
-    else SMOSfolderOK(ii,2)=NaN ; SMOSfileOK(ii,2)=NaN ;
+    else 
+        disp(['WARNING: SMOS folder ' char(SMOSfolderOK(ii,2)) ' not available']) ;
+        fprintf(logfileID,'%s', ['WARNING: SMOS folder ' char(SMOSfolderOK(ii,2)) ' not available']) ; 
+        fprintf(logfileID,'\n') ; 
+        SMOSfolderOK(ii,2)=NaN ; SMOSfileOK(ii,2)=NaN ;
     end
 
     if  exist(SMOSfolderOK(ii,3))~=0;
